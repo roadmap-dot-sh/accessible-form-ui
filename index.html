@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Accessible Profile Form UI (Static)</title>
+    <style>
+      /* Base / reset */
+      :root {
+        --bg: #ffffff;
+        --panel: #f7f7f7;
+        --muted: #9aa0a6;
+        --accent: #e53e3e; /* red for errors */
+        --accent-strong: #d32f2f;
+        --border: #222;
+        --input-bg: #fff;
+        --radius: 14px;
+        --radius-sm: 10px;
+        --shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+        --nice-black: #111;
+        --focus: 3px solid rgba(34, 125, 255, 0.18);
+        font-family:
+          "Nunito",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 24px;
+        background: linear-gradient(180deg, #fff 0%, #fbfbfb 100%);
+        color: var(--nice-black);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        font-size: 16px;
+        line-height: 1.3;
+      }
+
+      /* Form container */
+      .card {
+        max-width: 1100px;
+        margin: 0 auto;
+        background: var(--bg);
+        border-radius: 28px;
+        padding: 40px;
+        border: 4px solid #1b1b1b;
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 36px;
+        align-items: start;
+      }
+
+      /* Left column (form) */
+      form {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 20px;
+        margin: 0 0 18px 0;
+        font-weight: 700;
+      }
+
+      .field {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      /* Input styles */
+      .input-wrap {
+        position: relative;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        padding: 18px 48px 18px 20px;
+        font-size: 18px;
+        border-radius: 14px;
+        border: 3px solid var(--border);
+        background: var(--input-bg);
+        color: var(--nice-black);
+        outline: none;
+        transition:
+          box-shadow 0.15s ease,
+          border-color 0.15s ease;
+        box-shadow: none;
+      }
+
+      /* smaller placeholder */
+      ::placeholder {
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      /* Focus-visible (keyboard) and focus */
+      input:focus {
+        border-color: #2263ff;
+        box-shadow: var(--focus);
+      }
+      input:focus-visible {
+        border-color: #2263ff;
+        box-shadow: var(--focus);
+      }
+
+      /* Password toggle button (static) */
+      .pw-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent;
+        border: 0;
+        padding: 8px;
+        cursor: pointer;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--nice-black);
+        font-size: 16px;
+      }
+      .pw-toggle:focus {
+        outline: none;
+        box-shadow: var(--focus);
+      }
+
+      /* Error state */
+      .input-error input {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 6px rgba(229, 62, 62, 0.06);
+      }
+      .error-text {
+        color: var(--accent);
+        margin-top: 8px;
+        font-size: 15px;
+      }
+
+      /* Button */
+      .btn {
+        display: inline-block;
+        background: #0b0b0b;
+        color: white;
+        padding: 18px 34px;
+        border-radius: 14px;
+        border: 0;
+        font-size: 20px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
+        margin-top: 6px;
+      }
+      .btn:focus {
+        outline: none;
+        box-shadow: var(--focus);
+      }
+
+      /* Right column (profile completeness) */
+      .profile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .progress-circle {
+        width: 170px;
+        height: 170px;
+        border-radius: 50%;
+        background: conic-gradient(#111 0deg 234deg, #d8d8d8 234deg 360deg);
+        display: grid;
+        place-items: center;
+        position: relative;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+      }
+      .progress-circle .percent {
+        font-size: 36px;
+        font-weight: 800;
+      }
+      .profile h2 {
+        font-size: 20px;
+        margin: 0;
+        font-weight: 700;
+      }
+
+      /* checklist box */
+      .checklist {
+        width: 100%;
+        background: #ececec;
+        padding: 26px;
+        border-radius: 28px;
+        color: #333;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      .checklist p {
+        margin: 0;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .task {
+        padding: 10px 6px;
+        border-radius: 8px;
+        font-size: 18px;
+        color: #7b7b7b;
+      }
+      .task.done {
+        text-decoration: line-through;
+        color: #bdbdbd;
+      }
+      .task.pending {
+        color: #222;
+      }
+
+      /* Layout tuning for form elements */
+      .small-note {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* Accessibility: make inputs larger on narrow screens */
+      @media (max-width: 900px) {
+        .card {
+          grid-template-columns: 1fr;
+        }
+        .profile {
+          flex-direction: row;
+          gap: 18px;
+          justify-content: space-between;
+        }
+        .progress-circle {
+          width: 120px;
+          height: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="card" aria-labelledby="form-title">
+        <form aria-labelledby="form-title" novalidate>
+          <h1 id="form-title">Update Profile</h1>
+
+          <!-- Full name -->
+          <div class="field">
+            <label for="fullname">Full Name</label>
+            <div class="input-wrap">
+              <input
+                id="fullname"
+                name="fullname"
+                type="text"
+                placeholder="What should we call you?"
+                aria-required="true"
+                aria-describedby="fullname-help" />
+            </div>
+            <div id="fullname-help" class="small-note">
+              Enter your first and last name.
+            </div>
+          </div>
+
+          <!-- Email (error state shown statically) -->
+          <div class="field input-error" aria-live="polite">
+            <label for="email">Email</label>
+            <div class="input-wrap">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                aria-required="true"
+                aria-invalid="true"
+                value="john@doe.com"
+                aria-describedby="email-error" />
+            </div>
+            <div id="email-error" class="error-text">
+              Email is already taken
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="field">
+            <label for="password">Enter Password</label>
+            <div class="input-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="••••••••"
+                aria-required="true"
+                aria-describedby="password-help" />
+              <!-- Static toggle button. When you add JS, toggle aria-pressed and input type -->
+              <button
+                type="button"
+                class="pw-toggle"
+                aria-label="Show password"
+                aria-pressed="false"
+                title="Show password">
+                <!-- Eye icon (SVG) -->
+                <svg
+                  width="20"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true">
+                  <path
+                    d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"
+                    stroke="#111"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="3"
+                    stroke="#111"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div id="password-help" class="small-note">
+              Use at least 8 characters. Include a number or symbol for stronger
+              password.
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="field">
+            <label for="confirm">Confirm Password</label>
+            <div class="input-wrap">
+              <input
+                id="confirm"
+                name="confirm"
+                type="password"
+                placeholder="••••••••"
+                aria-required="true"
+                aria-describedby="confirm-help" />
+              <button
+                type="button"
+                class="pw-toggle"
+                aria-label="Show confirm password"
+                aria-pressed="false"
+                title="Show confirm password">
+                <svg
+                  width="20"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true">
+                  <path
+                    d="M1 12S5 4 12 4s11 8 11 8-4 8-11 8S1 12 1 12z"
+                    stroke="#111"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="3"
+                    stroke="#111"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div id="confirm-help" class="small-note">
+              Re-enter your password to confirm.
+            </div>
+          </div>
+
+          <!-- Update button -->
+          <div class="field">
+            <button class="btn" type="button">Update Profile</button>
+          </div>
+        </form>
+
+        <!-- Right column: progress and checklist -->
+        <aside
+          class="profile"
+          aria-labelledby="profile-title"
+          aria-describedby="profile-desc">
+          <div style="text-align: center">
+            <div
+              class="progress-circle"
+              role="img"
+              aria-label="Profile completeness: 65 percent">
+              <div class="percent" aria-hidden="true">65%</div>
+            </div>
+            <h2 id="profile-title">Profile Completeness</h2>
+          </div>
+
+          <div class="checklist" aria-live="polite" aria-atomic="true">
+            <p id="profile-desc">Complete these steps to reach 100%</p>
+
+            <!-- Tasks (some struck through to mimic completed tasks in mockup) -->
+            <div
+              class="task done"
+              aria-checked="true"
+              role="checkbox"
+              tabindex="0">
+              Create Account
+            </div>
+            <div
+              class="task done"
+              aria-checked="true"
+              role="checkbox"
+              tabindex="0">
+              Update Roadmap Progress
+            </div>
+            <div
+              class="task done"
+              aria-checked="true"
+              role="checkbox"
+              tabindex="0">
+              Setup Public Profile
+            </div>
+            <div
+              class="task pending"
+              aria-checked="false"
+              role="checkbox"
+              tabindex="0">
+              Complete your first project
+            </div>
+            <div
+              class="task pending"
+              aria-checked="false"
+              role="checkbox"
+              tabindex="0">
+              Invite your Friends
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </body>
+</html>
